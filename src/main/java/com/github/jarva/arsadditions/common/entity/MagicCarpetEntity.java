@@ -138,6 +138,15 @@ public class MagicCarpetEntity extends VehicleEntity implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        int hurtTime = this.getHurtTime();
+        if (hurtTime > 0) {
+            this.setHurtTime(hurtTime - 1);
+        }
+        float damage = this.getDamage();
+        if (damage > 0.0F) {
+            this.setDamage(Math.max(0.0F, damage - 1.0F));
+        }
+
         this.setNoGravity(true);
         this.tickLerp();
         if (this.isControlledByLocalInstance()) {
@@ -374,7 +383,6 @@ public class MagicCarpetEntity extends VehicleEntity implements GeoEntity {
             this.setOwnerUUID(player.getUUID());
         }
         Vec3 offset = player.position().subtract(this.position());
-        // The carpet travels on both axes at once. Budget for the slower axis and final alignment.
         double horizontalTicks = offset.horizontalDistance() / SUMMON_APPROACH_SPEED;
         double verticalTicks = Math.abs(offset.y) / SUMMON_VERTICAL_SPEED;
         int timeout = Math.max(MIN_SUMMON_TIMEOUT_TICKS,
@@ -545,7 +553,6 @@ public class MagicCarpetEntity extends VehicleEntity implements GeoEntity {
             }
         }
 
-        // If there is no clear exit, don't teleport the rider into the blocked center.
         return livingEntity.position();
     }
 

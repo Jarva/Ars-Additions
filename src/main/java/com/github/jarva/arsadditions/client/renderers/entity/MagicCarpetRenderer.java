@@ -15,9 +15,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class MagicCarpetRenderer extends GeoEntityRenderer<MagicCarpetEntity> {
     private static final float MAX_VISUAL_PITCH = 35.0F;
-    private static final float MAX_VISUAL_SIDE_TILT = 18.0F;
     private static final double MODEL_HALF_LENGTH = 1.0D;
-    private static final double MODEL_HALF_WIDTH = 0.75D;
     private static final float HURT_WOBBLE_DIVISOR = 10.0F;
     private static final double MIN_GROUND_CLEARANCE = 0.02D;
     private static final int GROUND_SAMPLE_DEPTH = 4;
@@ -52,9 +50,6 @@ public class MagicCarpetRenderer extends GeoEntityRenderer<MagicCarpetEntity> {
         float pitchTilt = -Mth.clamp(interpolatedPitch, -MAX_VISUAL_PITCH, MAX_VISUAL_PITCH);
         pitchTilt = this.clampPitchAgainstGround(animatable, interpolatedYaw, pitchTilt);
         poseStack.mulPose(Axis.XP.rotationDegrees(pitchTilt));
-        float sideTilt = Mth.clamp(animatable.getSideTilt(), -MAX_VISUAL_SIDE_TILT, MAX_VISUAL_SIDE_TILT);
-        sideTilt = this.clampSideTiltAgainstGround(animatable, interpolatedYaw, sideTilt);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(sideTilt));
     }
 
     private float clampPitchAgainstGround(MagicCarpetEntity entity, float yawDegrees, float desiredPitchDegrees) {
@@ -78,29 +73,6 @@ public class MagicCarpetRenderer extends GeoEntityRenderer<MagicCarpetEntity> {
             return 0.0F;
         }
         return Mth.clamp(desiredPitchDegrees, -maxPitch, maxPitch);
-    }
-
-    private float clampSideTiltAgainstGround(MagicCarpetEntity entity, float yawDegrees, float desiredSideTiltDegrees) {
-        if (Mth.equal(desiredSideTiltDegrees, 0.0F)) {
-            return 0.0F;
-        }
-
-        double minY = entity.getBoundingBox().minY;
-        double minClearance = this.sampleGroundClearance(entity.level(), entity.getX(), entity.getZ(), minY);
-        float yawRadians = yawDegrees * Mth.DEG_TO_RAD;
-        double sideX = Mth.cos(yawRadians) * MODEL_HALF_WIDTH;
-        double sideZ = Mth.sin(yawRadians) * MODEL_HALF_WIDTH;
-        minClearance = Math.min(minClearance, this.sampleGroundClearance(entity.level(), entity.getX() + sideX, entity.getZ() + sideZ, minY));
-        minClearance = Math.min(minClearance, this.sampleGroundClearance(entity.level(), entity.getX() - sideX, entity.getZ() - sideZ, minY));
-        if (!Double.isFinite(minClearance)) {
-            return desiredSideTiltDegrees;
-        }
-
-        float maxSideTilt = this.maxTiltForClearance(minClearance, MODEL_HALF_WIDTH);
-        if (maxSideTilt <= 0.0F) {
-            return 0.0F;
-        }
-        return Mth.clamp(desiredSideTiltDegrees, -maxSideTilt, maxSideTilt);
     }
 
     private float maxTiltForClearance(double minClearance, double tiltRadius) {

@@ -52,22 +52,24 @@ public class MagicCarpetItem extends Item {
         }
 
         if (hitResult.getType() == HitResult.Type.BLOCK) {
-            MagicCarpetEntity carpet = new MagicCarpetEntity(level, hitResult.getLocation().x, hitResult.getLocation().y + 0.1D, hitResult.getLocation().z);
-            carpet.setYRot(player.getYRot());
+            Vec3 pos = hitResult.getLocation();
+            MagicCarpetEntity carpet = new MagicCarpetEntity(level, pos.x, pos.y + 0.1D, pos.z, player.getYRot());
             carpet.setOwnerUUID(player.getUUID());
-            if (!level.noCollision(carpet, carpet.getBoundingBox().inflate(-0.1D))) {
+            if (!level.noCollision(carpet)) {
                 return InteractionResultHolder.fail(itemStack);
             }
 
             if (!level.isClientSide) {
-                level.addFreshEntity(carpet);
+                if (!level.addFreshEntity(carpet)) {
+                    return InteractionResultHolder.fail(itemStack);
+                }
                 level.gameEvent(player, GameEvent.ENTITY_PLACE, BlockPos.containing(hitResult.getLocation()));
                 if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
+                player.awardStat(Stats.ITEM_USED.get(this));
             }
 
-            player.awardStat(Stats.ITEM_USED.get(this));
             return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide);
         }
 

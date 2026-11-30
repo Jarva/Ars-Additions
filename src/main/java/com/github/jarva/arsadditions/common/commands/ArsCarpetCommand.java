@@ -29,37 +29,28 @@ public class ArsCarpetCommand {
             return 0;
         }
 
-        MagicCarpetEntity carpet = findNearestOwnedCarpet(player);
-        if (carpet == null) {
-            source.sendFailure(Component.translatable("chat.ars_additions.magic_carpet.not_found"));
-            return 0;
-        }
-
-        if (!carpet.summonTo(player)) {
-            source.sendFailure(Component.translatable("chat.ars_additions.magic_carpet.busy"));
-            return 0;
-        }
-
-        source.sendSuccess(() -> Component.translatable("chat.ars_additions.magic_carpet.coming"), false);
-        return 1;
-    }
-
-    private static MagicCarpetEntity findNearestOwnedCarpet(ServerPlayer player) {
         List<MagicCarpetEntity> carpets = player.serverLevel().getEntitiesOfClass(
                 MagicCarpetEntity.class,
                 player.getBoundingBox().inflate(SUMMON_SEARCH_RADIUS),
                 carpet -> carpet.isAlive() && carpet.isOwnedBy(player)
+                        && carpet.distanceToSqr(player) <= SUMMON_SEARCH_RADIUS * SUMMON_SEARCH_RADIUS
         );
 
         MagicCarpetEntity nearest = null;
         double nearestDistance = Double.MAX_VALUE;
         for (MagicCarpetEntity carpet : carpets) {
             double distance = carpet.distanceToSqr(player);
-            if (distance < nearestDistance) {
+            if (distance < nearestDistance && carpet.canBeSummonedBy(player)) {
                 nearest = carpet;
                 nearestDistance = distance;
             }
         }
-        return nearest;
+        if (nearest == null || !nearest.summonTo(player)) {
+            String reason = carpets.isEmpty() ? "not_found" : "busy";
+            source.sendFailure(Component.translatable("chat.ars_additions.magic_carpet." + reason));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("chat.ars_additions.magic_carpet.coming"), false);
+        return 1;
     }
 }

@@ -218,6 +218,7 @@ public class LangDatagen extends LanguageProvider {
         this.add("chat.ars_additions.memory_crystal.unsupported_entity", "This entity is not supported");
         this.add("chat.ars_additions.magic_carpet.dismount_confirm", "Press %s again to dismount");
         this.add("chat.ars_additions.magic_carpet.coming", "Your magic carpet is on its way.");
+        this.add("chat.ars_additions.magic_carpet.timed_out", "Your magic carpet couldn't reach you in time.");
         this.add("chat.ars_additions.magic_carpet.not_found", "No nearby magic carpet answers your call.");
         this.add("chat.ars_additions.magic_carpet.busy", "That magic carpet is currently occupied.");
 
@@ -304,6 +305,7 @@ public class LangDatagen extends LanguageProvider {
 
         this.add("ars_additions.page.imbued_spell_parchment", "You can imbue source into a spell parchment to allow you to cast that spell without consuming mana. To cast with an imbued spell parchment, you need to hold use to gather up all the source in the parchment ready to release. It takes about half a second to gather up 100 mana worth of source from the parchment, so bigger spells will take a longer time to cast.");
 
+        this.add("ars_additions.page.magic_carpet", "Place the carpet and use it to mount. Only the player who placed it can steer, but a second player can ride along. Look up or down while moving forward to climb or descend. Hold Jump to climb or Sneak to descend. Tap Sneak twice to dismount in midair. Use /ars-carpet summon to call a nearby unoccupied carpet you own.");
         this.add("ars_additions.page.memory_crystal", "The Memory Crystal can save and load configuration data from supported blocks and entities. Shift + Right-Click a supported block or entity to save its configuration to the selected slot. Shift + Right-Click again to load the saved data back. Use the Radial Menu to select between 10 memory slots. Shift + Radial Menu allows you to clear or lock slots to prevent accidental overwrites.");
         this.add("ars_additions.page.advanced_dominion_wand", "The Advanced Dominion Wand is an upgraded Dominion Wand with the ability to control link order and link multiple blocks at once. Use the Radial Menu to toggle between First/Second link order and Single/Multi link count. In Multi mode, Shift + Right-Clicking a block will find all connected blocks of the same type and link them all at once.");
         this.add("ars_additions.page.source_spawner", "The Source Spawner is a source-powered mob spawner that reads nearby Mob Jars to determine what to spawn. Each mob spawned consumes source from nearby Source Jars, with the cost varying based on the mob type. The spawner can be disabled with a redstone signal and outputs a comparator signal proportional to the current spawn delay.");

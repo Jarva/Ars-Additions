@@ -4,6 +4,7 @@ import com.github.jarva.arsadditions.common.perk.ReachPerk;
 import com.github.jarva.arsadditions.setup.registry.AddonBlockRegistry;
 import com.github.jarva.arsadditions.setup.registry.AddonItemRegistry;
 import com.github.jarva.arsadditions.setup.registry.CharmRegistry;
+import com.github.jarva.arsadditions.setup.registry.names.AddonBlockNames;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.EnchantingApparatusRecipe;
 import com.hollingsworth.arsnouveau.common.datagen.ApparatusRecipeBuilder;
 import com.hollingsworth.arsnouveau.common.datagen.ApparatusRecipeProvider;
@@ -40,6 +41,15 @@ public class EnchantingAppDatagen extends ApparatusRecipeProvider {
 
     @Override
     public void addEntries() {
+        this.addRecipe(this.builder().withResult(AddonItemRegistry.MAGIC_CARPET)
+                .withReagent(AddonBlockRegistry.getBlock(AddonBlockNames.MAGEBLOOM_CARPET))
+                .withPedestalItem(4, ItemsRegistry.MAGE_FIBER)
+                .withPedestalItem(2, ItemsRegistry.AIR_ESSENCE)
+                .withPedestalItem(ItemsRegistry.WILDEN_WING)
+                .withPedestalItem(Ingredient.of(Tags.Items.GEMS_DIAMOND))
+                .withSourceCost(5000)
+                .build()
+        );
         this.addRecipe(this.builder().withResult(AddonItemRegistry.LECTERN_REMOTE)
                 .withReagent(ItemsRegistry.MUNDANE_BELT)
                 .withPedestalItem(1, ItemsRegistry.SCRY_CASTER)

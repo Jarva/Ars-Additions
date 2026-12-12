@@ -21,6 +21,7 @@ public class AddonSetup {
         AddonDataComponentRegistry.DATA.register(modEventBus);
         AddonAttachmentRegistry.ATTACHMENT_TYPES.register(modEventBus);
         AddonConditionRegistry.CONDITION_CODECS.register(modEventBus);
+        AddonStructureRegistry.STRUCTURE_TYPES.register(modEventBus);
         AddonCreativeTabRegistry.TABS.register(modEventBus);
         Triggers.TRIGGERS.register(modEventBus);
         MarkDataRegistry.MARK_DATA.register(modEventBus);

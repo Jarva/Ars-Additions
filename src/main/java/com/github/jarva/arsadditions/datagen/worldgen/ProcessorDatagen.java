@@ -1,14 +1,13 @@
 package com.github.jarva.arsadditions.datagen.worldgen;
 
 import com.github.jarva.arsadditions.common.block.WarpNexus;
+import com.github.jarva.arsadditions.common.worldgen.ArcaneLibraryProcessor;
 import com.github.jarva.arsadditions.setup.registry.AddonBlockRegistry;
 import com.github.jarva.arsadditions.setup.registry.AddonItemRegistry;
-import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonElement;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.common.block.RuneBlock;
 import com.hollingsworth.arsnouveau.common.block.ScribesBlock;
-import com.hollingsworth.arsnouveau.common.block.SourceJar;
 import com.hollingsworth.arsnouveau.common.block.ThreePartBlock;
 import com.hollingsworth.arsnouveau.common.datagen.SimpleDataProvider;
 import com.hollingsworth.arsnouveau.common.entity.goal.carbuncle.StarbyTransportBehavior;
@@ -74,7 +73,6 @@ public class ProcessorDatagen extends SimpleDataProvider {
         nexusTower.add(randomBlockReplace(an(SOURCESTONE_LARGE_BRICKS), an(SOURCESTONE_ALTERNATING), 0.2f));
 
         setupWarpNexus(nexusTower);
-//        setupSourceJars(nexusTower);
 
         List<Helper> helpers = List.of(
                 new Helper("Eru", "gray", "Warning: Not to leave unsupervised"),
@@ -102,17 +100,7 @@ public class ProcessorDatagen extends SimpleDataProvider {
 
         chargeRunes(arcaneLibrary);
         setupWarpNexus(arcaneLibrary);
-        setupSourceJars(arcaneLibrary);
-
-        save(pOutput, arcaneLibrary, "arcane_library");
-    }
-
-    private void setupSourceJars(List<ProcessorRule> rules) {
-        for (Integer possibleValue : SourceJar.fill.getPossibleValues()) {
-            CompoundTag tag = new CompoundTag();
-            tag.putInt("source", Math.max((possibleValue - 1) * 1000, 0));
-            modifyBlockEntity(BlockRegistry.SOURCE_JAR.get(), bs -> true, bs -> bs.setValue(SourceJar.fill, possibleValue), new AppendStatic(tag), rules);
-        }
+        save(pOutput, "arcane_library", new RuleProcessor(arcaneLibrary), ArcaneLibraryProcessor.INSTANCE);
     }
 
     private void setupWarpNexus(List<ProcessorRule> rules) {
@@ -162,7 +150,11 @@ public class ProcessorDatagen extends SimpleDataProvider {
     }
 
     private void save(CachedOutput pOutput, List<ProcessorRule> rules, String name) {
-        StructureProcessorList list = new StructureProcessorList(ImmutableList.of(new RuleProcessor(rules)));
+        save(pOutput, name, new RuleProcessor(rules));
+    }
+
+    private void save(CachedOutput pOutput, String name, StructureProcessor... processors) {
+        StructureProcessorList list = new StructureProcessorList(List.of(processors));
         DataResult<JsonElement> result = StructureProcessorType.DIRECT_CODEC.encodeStart(JsonOps.INSTANCE, list);
         result.result().ifPresent(element -> {
             saveStable(pOutput, element, getPath(name));

@@ -16,6 +16,7 @@ public class AddonSetup {
         AddonLootItemFunctionsRegistry.FUNCTION_TYPES.register(modEventBus);
         AddonEffectRegistry.EFFECTS.register(modEventBus);
         AddonPaintingRegistry.PAINTINGS.register(modEventBus);
+        AddonStructureProcessorRegistry.TYPES.register(modEventBus);
         AddonRecipeRegistry.RECIPE_TYPES.register(modEventBus);
         AddonRecipeRegistry.RECIPE_SERIALIZERS.register(modEventBus);
         AddonDataComponentRegistry.DATA.register(modEventBus);

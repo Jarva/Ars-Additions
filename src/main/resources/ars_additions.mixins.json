@@ -16,7 +16,8 @@
     "wixie.WixieCauldronMixin",
     "wixie.WixieCharmMixin",
     "worldgen.ChunkGeneratorMixin",
-    "worldgen.WorldGenRegionMixin"
+    "worldgen.WorldGenRegionMixin",
+    "worldgen.TreeFeatureMixin"
   ],
   "client": [
     "GuiAccessor"

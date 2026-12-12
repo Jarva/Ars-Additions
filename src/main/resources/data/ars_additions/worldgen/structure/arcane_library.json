@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:jigsaw",
+  "type": "ars_additions:arcane_library",
   "biomes": "#ars_additions:has_structure/arcane_library",
   "step": "surface_structures",
   "spawn_overrides": {
@@ -28,6 +28,7 @@
     }
   },
   "terrain_adaptation": "beard_thin",
+  "liquid_settings": "ignore_waterlogging",
   "start_pool": "ars_additions:arcane_library",
   "size": 1,
   "start_height": {

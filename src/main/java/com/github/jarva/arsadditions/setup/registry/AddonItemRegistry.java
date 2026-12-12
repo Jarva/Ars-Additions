@@ -4,6 +4,7 @@ import com.github.jarva.arsadditions.common.item.*;
 import com.github.jarva.arsadditions.common.item.curios.Charm;
 import com.github.jarva.arsadditions.common.item.curios.StabilizedWarpIndex;
 import com.github.jarva.arsadditions.common.item.curios.WarpIndex;
+import com.github.jarva.arsadditions.setup.config.CharmConfig;
 import com.github.jarva.arsadditions.setup.registry.names.AddonItemNames;
 import com.hollingsworth.arsnouveau.setup.registry.ItemRegistryWrapper;
 import net.minecraft.core.registries.Registries;
@@ -61,7 +62,7 @@ public class AddonItemRegistry {
 
     private static void registerCharms() {
         for (CharmRegistry.CharmType charm : CharmRegistry.CharmType.values()) {
-            CHARMS.put(charm, register(charm.getSerializedName(), () -> new Charm(charm.getCharges())));
+            CHARMS.put(charm, register(charm.getSerializedName(), () -> new Charm(CharmConfig.getCharges(charm))));
         }
     }
 

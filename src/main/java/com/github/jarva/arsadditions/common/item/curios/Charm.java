@@ -52,14 +52,17 @@ public class Charm extends ArsNouveauCurio {
         this.uses = uses;
     }
 
+    public int getCharges(ItemStack stack) {
+        return Math.clamp(CharmData.getOrDefault(stack, uses).charges(), 0, uses);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext context, List<Component> tooltip2, TooltipFlag flagIn) {
         super.appendHoverText(stack, context, tooltip2, flagIn);
 
         tooltip2.add(Component.translatable("tooltip.ars_additions.charm.desc").withStyle(ChatFormatting.GRAY));
 
-        int charges = CharmData.getOrDefault(stack, uses).charges();
-        tooltip2.add(Component.translatable("tooltip.ars_additions.charm.charges", charges, uses).withStyle(ChatFormatting.GOLD));
+        tooltip2.add(Component.translatable("tooltip.ars_additions.charm.charges", getCharges(stack), uses).withStyle(ChatFormatting.GOLD));
 
         String descKey = Util.makeDescriptionId("tooltip", BuiltInRegistries.ITEM.getKey(this));
         tooltip2.add(Component.translatable(descKey).withStyle(ChatFormatting.GRAY));
@@ -72,13 +75,12 @@ public class Charm extends ArsNouveauCurio {
 
     @Override
     public int getDamage(ItemStack stack) {
-        return uses - CharmData.getOrDefault(stack, uses).charges();
+        return uses - getCharges(stack);
     }
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        int charges = CharmData.getOrDefault(stack, uses).charges();
-        return charges != uses;
+        return getDamage(stack) != 0;
     }
 
     @Override

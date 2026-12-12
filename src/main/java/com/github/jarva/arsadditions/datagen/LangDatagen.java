@@ -221,6 +221,7 @@ public class LangDatagen extends LanguageProvider {
 
         this.add("chat.ars_additions.wixie_cauldron.storage.cleared", "Storage removed.");
         this.add("chat.ars_additions.wixie_cauldron.storage.set", "Storage bound.");
+        this.add("chat.ars_additions.wixie_stack.full", "Too many cooks! This cauldron only has room for %s Wixies.");
 
         // Memory Handlers
 
@@ -275,6 +276,8 @@ public class LangDatagen extends LanguageProvider {
         this.add("ars_additions.page1.nexus_tower", "Nexus Towers are located on converging points of Source Leylines allowing them to harness the natural source in the world to allow easier transportation around the realm.");
         this.add("ars_additions.spotlight.warp_nexus", "These towers use this natural source via their Warp Nexus, an ancient waystone containing a Nexus Scroll bound to the towers location.");
 
+        this.add("ars_additions.page.wixie_stacking", "Wixie Stacking");
+        this.add("ars_additions.page1.wixie_stacking", "Use a Wixie Charm on a working Wixie to add a helper. Each helper adds one craft per batch. Every craft still costs 50 Source and its ingredients. Brewing and applying enchantments are jobs for one cook. Sneak-right-click with an empty hand to pick up the last helper charm, or break the cauldron to pick up all helper charms.");
         this.add("ars_additions.page.wixie_enchanting_apparatus", "Apparatus Automation");
         this.add("ars_additions.page1.wixie_enchanting_apparatus", "To create a Wixie Enchanting Apparatus, use a Wixie Charm on an Enchanting Apparatus while Sneaking. The Wixie Enchanting Apparatus works in the exact same way as the Item Crafting mentioned previously.");
 

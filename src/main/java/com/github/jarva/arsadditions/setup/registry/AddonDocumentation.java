@@ -191,11 +191,14 @@ public class AddonDocumentation {
 
         DocEntry wixieCharm = item(ItemsRegistry.WIXIE_CHARM);
         if (wixieCharm != null) {
-            // Insert after the "Multi-Item Crafting" page (index 4) in the Wixie Charm entry
             int insertIndex = Math.min(5, wixieCharm.pages().size());
-            wixieCharm.pages().add(insertIndex, TextEntry.create(
+            wixieCharm.pages().add(insertIndex++, TextEntry.create(
                     Component.translatable("ars_additions.page1.wixie_enchanting_apparatus"),
                     Component.translatable("ars_additions.page.wixie_enchanting_apparatus")
+            ));
+            wixieCharm.pages().add(insertIndex, TextEntry.create(
+                    Component.translatable("ars_additions.page1.wixie_stacking"),
+                    Component.translatable("ars_additions.page.wixie_stacking")
             ));
         }
     }

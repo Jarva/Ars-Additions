@@ -1,6 +1,7 @@
 package com.github.jarva.arsadditions.mixin.wixie;
 
 import com.github.jarva.arsadditions.common.util.IWixieOutputStorage;
+import com.github.jarva.arsadditions.common.util.IWixieStack;
 import com.hollingsworth.arsnouveau.api.item.inv.FilterableItemHandler;
 import com.hollingsworth.arsnouveau.api.item.inv.InventoryManager;
 import com.hollingsworth.arsnouveau.api.recipe.CraftingManager;
@@ -23,14 +24,37 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.List;
 
 @Mixin(CraftingManager.class)
 public class CraftingManagerMixin {
-    @WrapOperation(method = "completeCraft", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
-    private boolean onCompleteCraft(Level instance, Entity entity, Operation<Boolean> original, @Local(argsOnly = true) WixieCauldronTile tile) {
+    @WrapOperation(method = "completeCraft", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z", ordinal = 0))
+    private boolean deliverResult(Level level, Entity entity, Operation<Boolean> original, @Local(argsOnly = true) WixieCauldronTile tile) {
+        if (!(tile instanceof IWixieStack stack) || stack.ars_additions$getBatchCrafts() <= 1 || !(entity instanceof ItemEntity drop)) {
+            return ars_additions$deliver(level, entity, original, tile);
+        }
+        ItemStack result = drop.getItem();
+        int remaining = result.getCount() * stack.ars_additions$getBatchCrafts();
+        boolean delivered = true;
+        while (remaining > 0) {
+            int count = Math.min(remaining, result.getMaxStackSize());
+            ItemEntity part = new ItemEntity(level, drop.getX(), drop.getY(), drop.getZ(), result.copyWithCount(count));
+            delivered &= ars_additions$deliver(level, part, original, tile);
+            remaining -= count;
+        }
+        return delivered;
+    }
+
+    @WrapOperation(method = "completeCraft", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z", ordinal = 1))
+    private boolean deliverRemainder(Level level, Entity entity, Operation<Boolean> original, @Local(argsOnly = true) WixieCauldronTile tile) {
+        return ars_additions$deliver(level, entity, original, tile);
+    }
+
+    @Unique
+    private boolean ars_additions$deliver(Level instance, Entity entity, Operation<Boolean> original, WixieCauldronTile tile) {
         if (tile instanceof IWixieOutputStorage storage && entity instanceof ItemEntity itemEntity) {
             BlockPos pos = storage.ars_additions$getOutputStorage();
             if (pos == null) return original.call(instance, entity);

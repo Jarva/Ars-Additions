@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.NumberFormat;
+import java.util.Set;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -23,11 +24,12 @@ public class AsyncLocator {
     public static final String ATTEMPT_LOCATE_MESSAGE = "Trying to locate {} in {} around {} within {} chunks";
     public static final String NOT_FOUND_MESSAGE = "No {} found (took {}ms)";
     public static final String FOUND_MESSAGE = "Found {} at {} (took {}ms)";
-    private static ExecutorService LOCATING_EXECUTOR_SERVICE = null;
+    private static final Set<LocateTask<?>> ACTIVE_TASKS = ConcurrentHashMap.newKeySet();
+    private static ExecutorService LOCATING_EXECUTOR_SERVICE;
 
     private AsyncLocator() {}
 
-    public static void setupExecutorService() {
+    public static synchronized void setupExecutorService() {
         shutdownExecutorService();
 
         int threads = ServerConfig.SERVER.locating_threads.get();
@@ -47,10 +49,12 @@ public class AsyncLocator {
         );
     }
 
-    public static void shutdownExecutorService() {
+    public static synchronized void shutdownExecutorService() {
         if (LOCATING_EXECUTOR_SERVICE != null) {
             ArsAdditions.LOGGER.info("Shutting down locating executor service");
-            LOCATING_EXECUTOR_SERVICE.shutdown();
+            for (var task : ACTIVE_TASKS) task.cancel();
+            LOCATING_EXECUTOR_SERVICE.shutdownNow();
+            LOCATING_EXECUTOR_SERVICE = null;
         }
     }
 
@@ -66,11 +70,7 @@ public class AsyncLocator {
             boolean skipKnownStructures
     ) {
         logCreateTask(structureTag.toString(), level, pos, searchRadius);
-        CompletableFuture<BlockPos> completableFuture = new CompletableFuture<>();
-        Future<?> future = LOCATING_EXECUTOR_SERVICE.submit(
-                () -> doLocateLevel(completableFuture, level, structureTag, pos, searchRadius, skipKnownStructures)
-        );
-        return new LocateTask<>(level.getServer(), completableFuture, future);
+        return submit(level.getServer(), () -> doLocateLevel(level, structureTag, pos, searchRadius, skipKnownStructures));
     }
 
     /**
@@ -86,15 +86,33 @@ public class AsyncLocator {
             boolean skipKnownStructures
     ) {
         logCreateTask(structureSet.toString(), level, pos, searchRadius);
-        CompletableFuture<Pair<BlockPos, Holder<Structure>>> completableFuture = new CompletableFuture<>();
-        Future<?> future = LOCATING_EXECUTOR_SERVICE.submit(
-                () -> doLocateChunkGenerator(completableFuture, level, structureSet, pos, searchRadius, skipKnownStructures)
-        );
-        return new LocateTask<>(level.getServer(), completableFuture, future);
+        return submit(level.getServer(), () -> doLocateChunkGenerator(level, structureSet, pos, searchRadius, skipKnownStructures));
     }
 
-    private static void doLocateLevel(
-            CompletableFuture<BlockPos> completableFuture,
+    static synchronized <T> LocateTask<T> submit(MinecraftServer server, Callable<T> work) {
+        CompletableFuture<T> result = new CompletableFuture<>();
+        FutureTask<Void> task = new FutureTask<>(() -> {
+            try {
+                result.complete(work.call());
+            } catch (Throwable error) {
+                result.completeExceptionally(error);
+                if (error instanceof Error fatal) throw fatal;
+            }
+        }, null);
+        LocateTask<T> lookup = new LocateTask<>(server, result, task);
+        ACTIVE_TASKS.add(lookup);
+        result.whenComplete((value, error) -> ACTIVE_TASKS.remove(lookup));
+        try {
+            if (LOCATING_EXECUTOR_SERVICE == null) throw new RejectedExecutionException("Locate executor is not running");
+            LOCATING_EXECUTOR_SERVICE.execute(task);
+        } catch (RuntimeException error) {
+            result.completeExceptionally(error);
+            task.cancel(false);
+        }
+        return lookup;
+    }
+
+    private static BlockPos doLocateLevel(
             ServerLevel level,
             TagKey<Structure> structureTag,
             BlockPos pos,
@@ -109,11 +127,10 @@ public class AsyncLocator {
             logNotFound(structureTag.toString(), time);
         else
             logFound(structureTag.toString(), foundPos, time);
-        completableFuture.complete(foundPos);
+        return foundPos;
     }
 
-    private static void doLocateChunkGenerator(
-            CompletableFuture<Pair<BlockPos, Holder<Structure>>> completableFuture,
+    private static Pair<BlockPos, Holder<Structure>> doLocateChunkGenerator(
             ServerLevel level,
             HolderSet<Structure> structureSet,
             BlockPos pos,
@@ -129,7 +146,7 @@ public class AsyncLocator {
             logNotFound(structureSet.toString(), time);
         else
             logFound(foundPair.getSecond().value().getClass().getSimpleName(), foundPair.getFirst(), time);
-        completableFuture.complete(foundPair);
+        return foundPair;
     }
 
     private static void logCreateTask(String structure, ServerLevel level, BlockPos pos, int searchRadius) {
@@ -180,8 +197,8 @@ public class AsyncLocator {
          * Helper function that cancels both completableFuture and taskFuture.
          */
         public void cancel() {
-            taskFuture.cancel(true);
             completableFuture.cancel(false);
+            taskFuture.cancel(true);
         }
     }
 }

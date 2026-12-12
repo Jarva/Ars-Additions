@@ -4,18 +4,21 @@ import com.github.jarva.arsadditions.ArsAdditions;
 import com.github.jarva.arsadditions.common.item.data.WayfinderData;
 import com.github.jarva.arsadditions.common.recipe.LocateStructureRecipe;
 import com.github.jarva.arsadditions.common.util.LangUtil;
-import com.github.jarva.arsadditions.server.util.LocateUtil;
+import com.github.jarva.arsadditions.server.util.AsyncLocator;
+import com.github.jarva.arsadditions.server.util.RitualStructureSearch;
 import com.github.jarva.arsadditions.setup.registry.AddonDataComponentRegistry;
 import com.github.jarva.arsadditions.setup.registry.AddonItemRegistry;
 import com.github.jarva.arsadditions.setup.registry.recipes.LocateStructureRegistry;
 import com.hollingsworth.arsnouveau.api.registry.RitualRegistry;
 import com.hollingsworth.arsnouveau.api.ritual.AbstractRitual;
+import com.hollingsworth.arsnouveau.common.block.tile.RitualBrazierTile;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -24,101 +27,139 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Optional;
+import java.util.concurrent.CancellationException;
 
 public class RitualLocateStructure extends AbstractRitual {
-    @Nullable private Optional<LocateStructureRecipe> recipe;
+    private static final String FAILED = "chat.ars_additions.ritual_locate_structure.failed";
+    private static final String NOT_FOUND = "chat.ars_additions.ritual_locate_structure.not_found";
+    public static final ResourceLocation RESOURCE_LOCATION = ArsAdditions.prefix("ritual_locate_structure");
+
+    private RitualBrazierTile owner;
+    private AsyncLocator.LocateTask<Boolean> lookup;
 
     private Optional<LocateStructureRecipe> getRecipe() {
-        return LocateStructureRegistry.INSTANCE.getRecipes().stream().filter(r -> r.value().matches(getConsumedItems())).findFirst().map(RecipeHolder::value);
+        return LocateStructureRegistry.INSTANCE.getRecipes().stream()
+                .filter(recipe -> recipe.value().matches(getConsumedItems())).findFirst().map(RecipeHolder::value);
     }
 
-    private void dispenseItem(Level level, ItemStack stack, BlockPos pos) {
-        Direction facing = Direction.UP;
-        double x = pos.getX() + 0.7 * facing.getStepX();
-        double y = pos.getY() + 0.7 * facing.getStepY() - 0.125;
-        double z = pos.getZ() + 0.7 * facing.getStepZ();
-
-        ItemEntity itemEntity = new ItemEntity(level, x, y, z, stack);
-        double g = level.random.nextDouble() * 0.1 + 0.2;
-        itemEntity.setDeltaMovement(level.random.triangle(facing.getStepX() * g, 0.0172275 * 6), level.random.triangle(0.2, 0.0172275 * 6), level.random.triangle(facing.getStepZ() * g, 0.0172275 * 6));
-        level.addFreshEntity(itemEntity);
+    private boolean isActive(ServerLevel level) {
+        return owner != null && owner.getLevel() == level && !owner.isRemoved() && owner.ritual == this && isRunning();
     }
 
-    private void fail(@Nullable Player player, String reason) {
-        Level world = getWorld();
-        if (world == null || getPos() == null) return;
+    private boolean dispenseItem(ServerLevel level, ItemStack stack) {
+        BlockPos pos = owner.getBlockPos();
+        ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);
+        entity.setDefaultPickUpDelay();
+        return level.addFreshEntity(entity);
+    }
 
-        for (ItemStack consumedItem : getConsumedItems()) {
-            dispenseItem(world, consumedItem, getPos());
-        }
-        dispenseItem(world, new ItemStack(RitualRegistry.getRitualItemMap().get(getRegistryName())), getPos());
-
-        PortUtil.sendMessageNoSpam(player, Component.translatable(reason));
-
+    private void finish() {
         setFinished();
+        getConsumedItems().clear();
+        owner.setChanged();
+    }
+
+    private void fail(ServerLevel level, @Nullable Player player, String reason) {
+        var refund = new ArrayList<>(getConsumedItems());
+        finish();
+        for (ItemStack augment : refund) dispenseItem(level, augment);
+        dispenseItem(level, new ItemStack(RitualRegistry.getRitualItemMap().get(getRegistryName())));
+        PortUtil.sendMessageNoSpam(player, Component.translatable(reason));
     }
 
     @Override
     public void onStart(@Nullable Player player) {
-        super.onStart(player);
-
-        Level world = getWorld();
-        if (world == null || getPos() == null) {
-            fail(player, "chat.ars_additions.ritual_locate_structure.failed");
-            return;
-        }
-
-        if (recipe == null) recipe = getRecipe();
-
-        if (recipe.isEmpty()) {
-            fail(player, "chat.ars_additions.ritual_locate_structure.failed");
-            return;
-        }
-
-        if (!(world instanceof ServerLevel serverLevel)) {
-            return;
-        };
-
-        LocateStructureRecipe locator = recipe.get();
-        LocateUtil.locateCenter(serverLevel, locator.getStructureHolder(serverLevel), getPos(), locator.getRadius(), locator.getSkipExisting(), (pair) -> {
-            if (pair == null) {
-                fail(player, "chat.ars_additions.ritual_locate_structure.not_found");
+        if (tile == null || !(tile.getLevel() instanceof ServerLevel level)) return;
+        owner = tile;
+        try {
+            var recipe = getRecipe().orElse(null);
+            if (recipe == null) {
+                fail(level, player, FAILED);
+                return;
+            }
+            var targets = recipe.getStructureHolder(level).orElse(null);
+            if (targets == null) {
+                fail(level, player, NOT_FOUND);
                 return;
             }
 
-            BlockPos pos = pair.getFirst();
-            Holder<Structure> structure = pair.getSecond();
-            ItemStack wayfinder = new ItemStack(AddonItemRegistry.WAYFINDER.get(), 1);
-            structure.unwrapKey().map(key -> LangUtil.toTitleCase(key.location().getPath())).ifPresent(component -> {
-                wayfinder.set(AddonDataComponentRegistry.WAYFINDER_DATA, new WayfinderData(component));
+            super.onStart(player);
+            owner.setChanged();
+            lookup = RitualStructureSearch.locate(level, targets, owner.getBlockPos(), recipe.getRadius(), recipe.getSkipExisting(),
+                    () -> isActive(level), (pos, structure) -> deliver(level, pos, structure));
+        } catch (RuntimeException error) {
+            ArsAdditions.LOGGER.warn("Unable to start Locate Structure ritual at {}", owner.getBlockPos(), error);
+            if (!isDone()) fail(level, player, FAILED);
+            return;
+        }
+        lookup.completableFuture().whenComplete((delivered, error) -> {
+            if (Boolean.TRUE.equals(delivered) || error instanceof CancellationException) return;
+            level.getServer().execute(() -> {
+                if (!isActive(level)) return;
+                if (error != null) {
+                    ArsAdditions.LOGGER.warn("Locate Structure ritual failed at {}", owner.getBlockPos(), error);
+                }
+                Player recipient = playerUUID == null ? null : level.getServer().getPlayerList().getPlayer(playerUUID);
+                fail(level, recipient, error == null ? NOT_FOUND : FAILED);
             });
-            GlobalPos global = GlobalPos.of(serverLevel.dimension(), pos);
-            wayfinder.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(global), false));
-
-            dispenseItem(world, wayfinder, getPos());
-            setFinished();
         });
+    }
+
+    private boolean deliver(ServerLevel level, BlockPos pos, Holder<Structure> structure) {
+        ItemStack wayfinder = new ItemStack(AddonItemRegistry.WAYFINDER.get());
+        structure.unwrapKey().ifPresent(key -> wayfinder.set(AddonDataComponentRegistry.WAYFINDER_DATA,
+                new WayfinderData(LangUtil.toTitleCase(key.location().getPath()))));
+        wayfinder.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(GlobalPos.of(level.dimension(), pos)), false));
+        if (!dispenseItem(level, wayfinder)) return false;
+        finish();
+        return true;
+    }
+
+    @Override
+    public void read(HolderLookup.Provider provider, CompoundTag tag) {
+        super.read(provider, tag);
+        owner = tile;
     }
 
     @Override
     protected void tick() {
+        if (lookup == null && owner != null && owner.getLevel() instanceof ServerLevel level && isActive(level)) {
+            fail(level, null, FAILED);
+        }
+    }
 
+    public void cancelPendingSearch() {
+        if (lookup != null) {
+            lookup.cancel();
+            lookup = null;
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (owner != null && owner.getLevel() instanceof ServerLevel level && isActive(level)) {
+            cancelPendingSearch();
+            fail(level, null, FAILED);
+        }
     }
 
     @Override
     public boolean canStart(@Nullable Player player) {
-        recipe = getRecipe();
-        return recipe.isPresent();
+        return !isDone() && getRecipe().isPresent();
     }
 
     @Override
     public boolean canConsumeItem(ItemStack stack) {
-        return true;
+        if (isDone() || stack.isEmpty()) return false;
+        var candidate = new ArrayList<>(getConsumedItems());
+        candidate.add(stack);
+        return LocateStructureRegistry.INSTANCE.getRecipes().stream()
+                .anyMatch(recipe -> recipe.value().matchesPartial(candidate));
     }
 
     @Override
@@ -131,7 +172,6 @@ public class RitualLocateStructure extends AbstractRitual {
         return "Locate a nearby structure based on the augments.";
     }
 
-    public static ResourceLocation RESOURCE_LOCATION = ArsAdditions.prefix("ritual_locate_structure");
     @Override
     public ResourceLocation getRegistryName() {
         return RESOURCE_LOCATION;

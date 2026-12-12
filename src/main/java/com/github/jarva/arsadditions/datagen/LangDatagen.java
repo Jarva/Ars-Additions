@@ -133,6 +133,7 @@ public class LangDatagen extends LanguageProvider {
         this.add("tooltip.ars_additions.warp_index.keybind", "Press the %s key to open");
         this.add("tooltip.ars_additions.warp_index.keybind.outline", "[%s]");
 
+        this.add("tooltip.ars_additions.arcane_permanence.relay_out_of_range", "This brazier lies beyond the ritual's permanence radius. The ritual pauses if the brazier stops ticking.");
         this.add("tooltip.ars_additions.source_spawner.disabled", "Disabled");
 
         this.add("tooltip.ars_additions.handy_haversack.container", "Container");

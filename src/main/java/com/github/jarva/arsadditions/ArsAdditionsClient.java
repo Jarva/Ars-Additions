@@ -1,6 +1,7 @@
 package com.github.jarva.arsadditions;
 
 import com.github.jarva.arsadditions.client.renderers.EnchantingWixieCauldronRenderer;
+import com.github.jarva.arsadditions.client.renderers.WixieStackLayer;
 import com.github.jarva.arsadditions.client.renderers.tile.WarpNexusRenderer;
 import com.github.jarva.arsadditions.client.util.CompassUtil;
 import com.github.jarva.arsadditions.common.item.data.HaversackData;
@@ -9,7 +10,9 @@ import com.github.jarva.arsadditions.setup.networking.OpenTerminalPacket;
 import com.github.jarva.arsadditions.setup.registry.AddonBlockRegistry;
 import com.github.jarva.arsadditions.setup.registry.AddonDataComponentRegistry;
 import com.github.jarva.arsadditions.setup.registry.AddonItemRegistry;
+import com.hollingsworth.arsnouveau.common.entity.EntityWixie;
 import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
+import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -24,6 +27,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class ArsAdditionsClient {
     public static KeyMapping openTerm;
 
@@ -57,6 +61,15 @@ public class ArsAdditionsClient {
         public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(AddonBlockRegistry.WARP_NEXUS_TILE.get(), WarpNexusRenderer::new);
             event.registerBlockEntityRenderer(AddonBlockRegistry.WIXIE_ENCHANTING_TILE.get(), EnchantingWixieCauldronRenderer::new);
+        }
+
+        @SubscribeEvent
+        @SuppressWarnings("unchecked")
+        public static void addWixieStackLayer(EntityRenderersEvent.AddLayers event) {
+            if (event.getRenderer(ModEntities.ENTITY_WIXIE_TYPE.get()) instanceof GeoEntityRenderer<?> renderer) {
+                var wixieRenderer = (GeoEntityRenderer<EntityWixie>) renderer;
+                wixieRenderer.addRenderLayer(new WixieStackLayer(wixieRenderer));
+            }
         }
     }
 

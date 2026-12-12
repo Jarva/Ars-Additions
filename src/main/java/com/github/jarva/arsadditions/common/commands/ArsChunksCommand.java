@@ -137,7 +137,7 @@ public class ArsChunksCommand {
         MinecraftServer server = source.getServer();
         Set<UUID> uuids = new HashSet<>();
         for (ServerLevel level : server.getAllLevels()) {
-            uuids.addAll(ChunkLoadingData.getData(level).chunks.keySet());
+            uuids.addAll(ChunkLoadingData.getData(level).getOwners());
         }
 
         if (uuids.isEmpty()) {

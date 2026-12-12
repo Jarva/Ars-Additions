@@ -31,12 +31,12 @@ public class ServerConfig {
         chunkloading_repeat_cost = addConfig("repeat_cost", (name) -> builder.comment("Should the ritual cost be continuous?").define(name, true));
         chunkloading_cost = addConfig("cost", (name) -> builder.comment("How much source should it cost to run the ritual?").defineInRange(name, 10000, 1, 10000));
         chunkloading_cost_interval = addConfig("interval", (name) -> builder.comment("How often should the ritual cost source? (in ticks, defaults to 1 in-game day)").defineInRange(name, 24000, 1, Integer.MAX_VALUE));
-        chunkloading_initial_radius = addConfig("initial_radius", (name) -> builder.comment("How far should the ritual chunk-load? (in chunks, 0 = 1x1, 1 = 3x3, 2 = 5x5, 3 = 7x7, 4 = 9x9)").defineInRange(name, 0, 0, Integer.MAX_VALUE));
+        chunkloading_initial_radius = addConfig("initial_radius", (name) -> builder.comment("How far should the ritual chunk-load? In chunks (0 = 1x1, 4 = 9x9). The effective radius is capped at 4, including augmentations.").defineInRange(name, 0, 0, Integer.MAX_VALUE));
         chunkloading_radius_incremental = addConfig("radius_incremental", (name) -> builder.comment("Should the radius be able to be increased with an item?").define(name, false));
         chunkloading_radius_increment_item = addConfig("radius_increment_item", (name) -> builder.comment("What item is required to increase the chunk-loading radius?").define(name, "ars_nouveau:source_gem_block"));
         chunkloading_radius_increment_max = addConfig("radius_increment_max", (name) -> builder.comment("What's the maximum amount of augmented increases the ritual should accept?").defineInRange(name, 1, 1, Integer.MAX_VALUE));
         chunkloading_require_online = addConfig("require_online", (name) -> builder.comment("Should the ritual require the player who started it to be online?").define(name, true));
-        chunkloading_player_limit = addConfig("max_rituals", (name) -> builder.comment("How many rituals should players be able to run?").defineInRange(name, Integer.MAX_VALUE, 1, Integer.MAX_VALUE));
+        chunkloading_player_limit = addConfig("max_rituals", (name) -> builder.comment("How many started arcane permanence rituals can each player own across all dimensions? Paused and unpaid rituals count.").defineInRange(name, Integer.MAX_VALUE, 1, Integer.MAX_VALUE));
         chunkloading_log_loading = addConfig("log_chunkloading", (name) -> builder.comment("Should the server log when a chunk is loaded/unloaded?").define(name, false));
         builder.pop();
 

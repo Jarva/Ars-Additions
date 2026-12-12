@@ -190,6 +190,7 @@
   "tooltip.ars_additions.advanced_dominion_wand.order.second": "Second",
   "tooltip.ars_additions.advanced_dominion_wand.radial.clear": "Clear Position",
   "tooltip.ars_additions.advanced_dominion_wand.radial.toggle": "%s → %s",
+  "tooltip.ars_additions.arcane_permanence.relay_out_of_range": "This brazier lies beyond the ritual's permanence radius. The ritual pauses if the brazier stops ticking.",
   "tooltip.ars_additions.charm.charges": "Charges %s / %s",
   "tooltip.ars_additions.charm.charging": "Charging: %s",
   "tooltip.ars_additions.charm.charging_progress": "Charging Progress: %s",

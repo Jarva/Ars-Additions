@@ -8,6 +8,8 @@
     "EffectBlinkMixin",
     "charms.PiglinAiMixin",
     "charms.PiglinBruteAiMixin",
+    "ritual.RitualBrazierBlockMixin",
+    "ritual.RitualBrazierTileMixin",
     "spellweave.AlterationTableMixin",
     "spellweave.EnchantmentMixin",
     "spellweave.PerkRegistryMixin",

@@ -1,5 +1,6 @@
 package com.github.jarva.arsadditions.setup.registry;
 
+import com.github.jarva.arsadditions.common.item.curios.Charm;
 import com.github.jarva.arsadditions.common.item.data.CharmData;
 import com.github.jarva.arsadditions.common.util.CooldownManager;
 import com.github.jarva.arsadditions.server.util.PlayerInvUtil;
@@ -92,11 +93,11 @@ public class CharmRegistry {
     }
 
     public static int getCharges(ItemStack stack) {
-        return CharmData.getOrDefault(stack).charges();
+        return stack.getItem() instanceof Charm charm ? charm.getCharges(stack) : CharmData.getOrDefault(stack).charges();
     }
 
     public static void useCharges(ItemStack stack, int charges) {
-            CharmData.getOrDefault(stack).use(charges).write(stack);
+        setCharges(stack, getCharges(stack) - charges);
     }
 
     public static void setCharges(ItemStack stack, int charges) {

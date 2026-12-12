@@ -5,6 +5,7 @@ import com.github.jarva.arsadditions.server.storage.ChunkLoadingData;
 import com.github.jarva.arsadditions.common.util.DispenserExperienceGemBehavior;
 import com.github.jarva.arsadditions.datagen.EnchantmentDatagen;
 import com.github.jarva.arsadditions.server.util.AsyncLocator;
+import com.github.jarva.arsadditions.setup.config.CharmConfig;
 import com.github.jarva.arsadditions.setup.config.CommonConfig;
 import com.github.jarva.arsadditions.setup.config.ServerConfig;
 import com.github.jarva.arsadditions.setup.registry.AddonSetup;
@@ -38,6 +39,7 @@ public class ArsAdditions {
     public static final Logger LOGGER = LogManager.getLogger();
 
     public ArsAdditions(IEventBus modEventBus, ModContainer modContainer) {
+        CharmConfig.register(modContainer);
         AddonSetup.registers(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, CommonConfig.COMMON_SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SERVER_SPEC);

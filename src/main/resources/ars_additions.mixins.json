@@ -14,7 +14,9 @@
     "wixie.CraftingManagerMixin",
     "wixie.WixieCauldronAccessor",
     "wixie.WixieCauldronMixin",
-    "wixie.WixieCharmMixin"
+    "wixie.WixieCharmMixin",
+    "worldgen.ChunkGeneratorMixin",
+    "worldgen.WorldGenRegionMixin"
   ],
   "client": [
     "GuiAccessor"

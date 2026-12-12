@@ -124,6 +124,12 @@ public class AddonDocumentation {
         addPage(EntryBuilder.of(EQUIPMENT, AddonItemRegistry.XP_JAR).withIcon(AddonItemRegistry.XP_JAR).withIntroPageNoIncrement("ars_additions.page.xp_jar").withCraftingPages(AddonItemRegistry.XP_JAR));
         addPage(EntryBuilder.of(EQUIPMENT, AddonItemRegistry.HANDY_HAVERSACK).withIcon(AddonItemRegistry.HANDY_HAVERSACK).withIntroPageNoIncrement("ars_additions.page.handy_haversack").withCraftingPages(AddonItemRegistry.HANDY_HAVERSACK));
 
+        addPage(EntryBuilder.of(EQUIPMENT, AddonItemRegistry.MAGIC_CARPET)
+                .withIcon(AddonItemRegistry.MAGIC_CARPET)
+                .withIntroPageNoIncrement("ars_additions.page.magic_carpet")
+                .withCraftingPages(AddonItemRegistry.MAGIC_CARPET)
+        );
+
         DocEntryBuilder charmBuilder = EntryBuilder.of(EQUIPMENT, AddonItemRegistry.CHARMS.get(CharmRegistry.CharmType.FIRE_RESISTANCE))
                 .withName("ars_additions.page.charms")
                 .withIcon(AddonItemRegistry.CHARMS.get(CharmRegistry.CharmType.FIRE_RESISTANCE))

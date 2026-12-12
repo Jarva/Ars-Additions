@@ -1,6 +1,8 @@
 package com.github.jarva.arsadditions;
 
 import com.github.jarva.arsadditions.client.renderers.EnchantingWixieCauldronRenderer;
+import com.github.jarva.arsadditions.client.renderers.entity.MagicCarpetRenderer;
+import com.github.jarva.arsadditions.client.renderers.item.MagicCarpetItemRenderer;
 import com.github.jarva.arsadditions.client.renderers.tile.WarpNexusRenderer;
 import com.github.jarva.arsadditions.client.util.CompassUtil;
 import com.github.jarva.arsadditions.common.item.data.HaversackData;
@@ -8,11 +10,13 @@ import com.github.jarva.arsadditions.common.util.FillUtil;
 import com.github.jarva.arsadditions.setup.networking.OpenTerminalPacket;
 import com.github.jarva.arsadditions.setup.registry.AddonBlockRegistry;
 import com.github.jarva.arsadditions.setup.registry.AddonDataComponentRegistry;
+import com.github.jarva.arsadditions.setup.registry.AddonEntityRegistry;
 import com.github.jarva.arsadditions.setup.registry.AddonItemRegistry;
 import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.component.DataComponents;
@@ -23,6 +27,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 public class ArsAdditionsClient {
     public static KeyMapping openTerm;
@@ -57,6 +63,22 @@ public class ArsAdditionsClient {
         public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(AddonBlockRegistry.WARP_NEXUS_TILE.get(), WarpNexusRenderer::new);
             event.registerBlockEntityRenderer(AddonBlockRegistry.WIXIE_ENCHANTING_TILE.get(), EnchantingWixieCauldronRenderer::new);
+            event.registerEntityRenderer(AddonEntityRegistry.MAGIC_CARPET_ENTITY.get(), MagicCarpetRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void registerItemRenderers(RegisterClientExtensionsEvent event) {
+            event.registerItem(new IClientItemExtensions() {
+                private MagicCarpetItemRenderer renderer;
+
+                @Override
+                public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    if (this.renderer == null) {
+                        this.renderer = new MagicCarpetItemRenderer(Minecraft.getInstance());
+                    }
+                    return this.renderer;
+                }
+            }, AddonItemRegistry.MAGIC_CARPET.get());
         }
     }
 

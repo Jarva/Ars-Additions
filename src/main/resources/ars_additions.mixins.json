@@ -6,6 +6,8 @@
   "mixins": [
     "CasterTomeRegistryMixin",
     "EffectBlinkMixin",
+    "LivingEntityAccessor",
+    "MagicCarpetDismountMixin",
     "charms.PiglinAiMixin",
     "charms.PiglinBruteAiMixin",
     "ritual.RitualBrazierBlockMixin",

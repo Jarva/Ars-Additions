@@ -1,0 +1,31 @@
+{
+  "parent": "builtin/entity",
+  "gui_light": "side",
+  "textures": {
+    "particle": "ars_additions:entity/magic_carpet"
+  },
+  "display": {
+    "gui": {
+      "rotation": [42, -45, 0],
+      "translation": [1, 0, 0],
+      "scale": [0.36, 0.36, 0.36]
+    },
+    "ground": {
+      "translation": [0, 3, 0],
+      "scale": [0.25, 0.25, 0.25]
+    },
+    "fixed": {
+      "rotation": [70, 0, 0],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "thirdperson_righthand": {
+      "rotation": [65, 35, 0],
+      "translation": [0, 2.5, 0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "firstperson_righthand": {
+      "rotation": [45, 30, 0],
+      "scale": [0.35, 0.35, 0.35]
+    }
+  }
+}
